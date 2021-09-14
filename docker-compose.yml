@@ -1,0 +1,50 @@
+name: canary-honeytoken-trap
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: canary
+      POSTGRES_PASSWORD: canary_local_only
+      POSTGRES_DB: canary
+    volumes:
+      - canary-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U canary -d canary"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CANARY_DATABASE_URL: postgresql://canary:canary_local_only@postgres:5432/canary
+      CANARY_PUBLIC_BASE_URL: http://127.0.0.1:8080
+      CANARY_TRUSTED_PROXIES: 127.0.0.1/32,::1/128
+      CANARY_ADMIN_TOKEN: replace-with-a-long-random-value
+      CANARY_LOG_LEVEL: INFO
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import json,urllib.request; body=json.load(urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)); raise SystemExit(0 if body['status']=='ok' else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  canary-pgdata:

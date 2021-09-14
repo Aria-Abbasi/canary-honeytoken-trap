@@ -1,0 +1,40 @@
+# secrets and local environment
+.env
+.env.local
+keys/
+*.pem
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage/
+htmlcov/
+
+# node
+node_modules/
+web/dist/
+dist/
+build/
+.next/
+
+# local data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+decoys/
+artifacts/
+
+# editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.log
